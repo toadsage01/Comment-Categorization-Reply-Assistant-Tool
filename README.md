@@ -1,73 +1,75 @@
-# Comment Categorization & Reply Assistant Tool (Streamlit)
+# 💬 Comment Categorization & Reply Assistant Tool (Streamlit)
 
 ## Overview
 
-Managing large volumes of user comments on social media or product posts is challenging. Comments can range from praise and constructive criticism to abusive messages and spam. Manually categorizing and responding is time-consuming.
-The Comment Categorization & Reply Assistant Tool automatically classifies comments into predefined categories and provides suggested reply templates, helping teams respond efficiently and empathetically.
-Categories Detected:
-- Praise/Support
-- Constructive Criticism
-- Abusive/Hate/Threat
-- Irrelevant/Spam
-- Emotional
-- Question/Suggestion
+Handling large volumes of user comments on social media or product announcements can be overwhelming. Comments may include praise, constructive criticism, abusive messages, or spam, making manual sorting time-consuming.
+
+The **Comment Categorization & Reply Assistant Tool** automates this process by classifying comments into predefined categories and suggesting appropriate replies. This helps teams respond faster, more accurately, and with empathy.
+
+**Supported Categories:**
+- Praise / Support  
+- Constructive Criticism  
+- Abusive / Hate / Threat  
+- Irrelevant / Spam  
+- Emotional  
+- Question / Suggestion  
 
 ---
 
-## Main Features
+## Key Features
 
-- Classify single comments and suggest replies
-- Batch processing of CSV files with comments
-- Category distribution visualization (bar chart)
-- Downloadable processed CSV with predicted categories & replies
-- Modular, well-documented code
-
----
-
-## Screenshot
-
-![](output_img/image.png)
+- Real-time classification of single comments with suggested replies  
+- Batch processing of CSV files containing multiple comments  
+- Visual representation of category distribution via bar charts  
+- Downloadable CSV with predicted categories and reply templates  
+- Modular and well-documented Python code  
 
 ---
 
 ## Dataset
 
-- Uses new_categorized_dataset.csv (~3,000+ labeled comments)
-- Contains labels for all target categories, including constructive criticism
-- Columns:
-  text: Comment text
-  sentiment: Positive/negative (0/1)
-  category: Target label
+- Uses `new_categorized_dataset.csv` (~3,000+ labeled comments)  
+- Covers all target categories, including constructive criticism  
+- Columns include:  
+  - `text` — the comment content  
+  - `sentiment` — positive / negative (0/1)  
+  - `category` — target label  
 
-For real-world deployment, dataset size can be increased to 100k+ comments for better model performance.
+> **Note:** For improved real-world performance, the dataset can be expanded to 100k+ comments.
 
 ---
 
 ## Classifier & Model
 
-- Preprocessing:
-  Cleaning (removes URLs, punctuation, numbers)
-  Tokenization & lemmatization with nltk
-  Stopword removal
-- Feature Extraction: TF-IDF vectorization (unigrams + bigrams)
-- Classifier: Logistic Regression (can switch to SVM/Random Forest)
-- Output: Predicted category for each comment
+**Preprocessing:**
+- Cleaning (removing URLs, numbers, punctuation)  
+- Tokenization and lemmatization using `nltk`  
+- Stopword removal  
+
+**Feature Extraction:**  
+- TF-IDF vectorization with unigrams and bigrams  
+
+**Classifier:**  
+- Logistic Regression (can be swapped with SVM or Random Forest)  
+
+**Output:**  
+- Predicts the category for each input comment  
 
 ---
 
 ## How to Run
-- Clone the repository:
-  git clone <repository_url>
-  cd comment_categorization_streamlit
+
+**Clone the repository:**
+```bash
+git clone https://github.com/toadsage01/Comment-Categorization-Reply-Assistant-Tool
+cd comment_categorization_streamlit
+```
   
-- Install dependencies:
-  pip install -r requirements.txt
+- Install dependencies: `pip install -r requirements.txt`
   
-- Train the model (only once):
-  python train_model.py
+- Train the model (only once): `python train.py`
   
-- Launch Streamlit app:
-  streamlit run app.py
+- Launch Streamlit app: `streamlit run app.py`
 
 ---
 
@@ -78,3 +80,4 @@ For real-world deployment, dataset size can be increased to 100k+ comments for b
 - Model: Logistic Regression (TF-IDF features)
 - UI: Streamlit
 - Extras: Reply templates, batch CSV processing, visualizations
+

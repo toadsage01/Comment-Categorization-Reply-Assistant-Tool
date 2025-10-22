@@ -5,22 +5,66 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from utils import preprocess_text, load_reply_templates
 
-# Load model + replies
+#  PAGE CONFIG 
+st.set_page_config(page_title="Comment Categorization Tool", layout="centered")
+
+#  LOAD MODEL 
 model = joblib.load("comment_classifier.pkl")
 reply_templates = load_reply_templates()
 
-st.set_page_config(page_title="Comment Categorization Tool", layout="wide")
-st.title("💬 Comment Categorization & Reply Assistant")
+#  DARK THEME 
+st.markdown("""
+    <style>
+    /* Dark space-grey background */
+    .stApp {
+        background-color: #1e1e2f;
+        color: #f0f0f0;
+    }
 
-# Sidebar
-st.sidebar.header("About")
-st.sidebar.info(
-    "This tool classifies user comments into categories like Praise, Support, "
-    "Constructive Criticism, Hate, Spam, etc. and suggests empathetic replies."
-)
+    /* Center headers */
+    h1, h2, h3 {
+        text-align: center;
+        color: #f0f0f0;
+    }
 
-# Text input
-user_input = st.text_area("✍️ Enter a comment:", height=100)
+    /* Center text area and button */
+    div[data-testid="stTextArea"] > div > div > textarea {
+        text-align: center;
+        background-color: #2c2c3e;
+        color: #f0f0f0;
+    }
+
+    div[data-testid="stButton"] {
+        display: flex;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+
+    /* Footer */
+    footer {
+        text-align: center;
+        color: #c0c0c0;
+        font-size: 0.9em;
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid #444;
+    }
+
+    /* Remove Streamlit’s default padding for top container for cleaner look */
+    .block-container {
+        padding-top: 2rem;
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+#  HEADER 
+st.markdown("<h1>💬 Comment Categorization & Reply Assistant</h1>", unsafe_allow_html=True)
+
+#  COMMENT INPUT 
+st.markdown("### ✍️ Enter a Comment")
+user_input = st.text_area("", height=100, key="user_input")
 
 if st.button("Classify Comment"):
     if user_input.strip():
@@ -28,13 +72,15 @@ if st.button("Classify Comment"):
         category = model.predict([cleaned])[0]
         reply = reply_templates.get(category, "Thanks for your feedback!")
 
-        st.subheader("🔎 Prediction Result")
-        st.write(f"**Category:** {category}")
-        st.write(f"**Suggested Reply:** {reply}")
+        st.markdown("### 🔎 Prediction Result")
+        st.success(f"**Category:** {category}")
+        st.info(f"**Suggested Reply:** {reply}")
 
-# Batch upload
-st.subheader("📂 Batch Comment Analysis")
-uploaded_file = st.file_uploader("Upload CSV with 'text' column", type="csv")
+#  BATCH UPLOAD 
+st.markdown("---")
+st.markdown("### 📂 Batch Comment Analysis")
+
+uploaded_file = st.file_uploader("Upload a CSV with a 'text' column", type="csv")
 
 if uploaded_file:
     df = pd.read_csv(uploaded_file)
@@ -47,16 +93,33 @@ if uploaded_file:
             lambda c: reply_templates.get(c, "Thanks for your feedback!")
         )
 
-        st.success("✅ Processed file")
+        st.success("✅ File processed successfully")
         st.dataframe(df[["text", "Predicted_Category", "Suggested_Reply"]])
 
         # Visualization
-        st.subheader("📊 Category Distribution")
-        plt.figure(figsize=(8,5))
-        sns.countplot(x=df["Predicted_Category"], order=df["Predicted_Category"].value_counts().index, palette="viridis")
-        plt.xticks(rotation=30)
+        st.markdown("### 📊 Category Distribution")
+        plt.figure(figsize=(8, 5))
+        sns.countplot(
+            x=df["Predicted_Category"],
+            order=df["Predicted_Category"].value_counts().index,
+            palette="viridis"
+        )
+        plt.xticks(rotation=30, color='white')
+        plt.yticks(color='white')
         st.pyplot(plt)
 
-        # Download processed file
         csv = df.to_csv(index=False).encode("utf-8")
-        st.download_button("⬇️ Download Categorized Comments", csv, "categorized_comments.csv", "text/csv")
+        st.download_button(
+            "⬇️ Download Categorized Comments",
+            csv,
+            "categorized_comments.csv",
+            "text/csv"
+        )
+
+#  FOOTER 
+st.markdown("""
+<footer>
+    💡 Categorizes comments like Praise, Support, Criticism, or Spam and suggests empathetic replies.  
+    Built with ❤️ using Streamlit + NLP.
+</footer>
+""", unsafe_allow_html=True)
