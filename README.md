@@ -4,7 +4,6 @@
 
 Handling large volumes of user comments on social media or product announcements can be overwhelming. Comments may include praise, constructive criticism, abusive messages, or spam, making manual sorting time-consuming.
 
-The **Comment Categorization & Reply Assistant Tool** automates this process by classifying comments into predefined categories and suggesting appropriate replies. This helps teams respond faster, more accurately, and with empathy.
 
 **Supported Categories:**
 - Praise / Support  
@@ -26,6 +25,13 @@ The **Comment Categorization & Reply Assistant Tool** automates this process by 
 
 ---
 
+
+## Output (Screenshot)
+![Output](output/screenshot.png)
+
+---
+
+
 ## Dataset
 
 - Uses `new_categorized_dataset.csv` (~3,000+ labeled comments)  
@@ -35,7 +41,6 @@ The **Comment Categorization & Reply Assistant Tool** automates this process by 
   - `sentiment` — positive / negative (0/1)  
   - `category` — target label  
 
-> **Note:** For improved real-world performance, the dataset can be expanded to 100k+ comments.
 
 ---
 
