@@ -35,5 +35,7 @@ def preprocess_text(text):
     return " ".join(tokens)
 
 def load_reply_templates():
-    with open("reply_templates.json", "r") as f:
+    here = os.path.dirname(__file__)
+    path = os.path.join(here, "reply_templates.json")
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)

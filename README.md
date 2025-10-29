@@ -67,14 +67,42 @@ Handling large volumes of user comments on social media or product announcements
 **Clone the repository:**
 ```bash
 git clone https://github.com/toadsage01/Comment-Categorization-Reply-Assistant-Tool
-cd comment_categorization_streamlit
+cd Projects/Comment-Categorization-Reply-Assistant-Tool
 ```
-  
-- Install dependencies: `pip install -r requirements.txt`
-  
-- Train the model (only once): `python train.py`
-  
-- Launch Streamlit app: `streamlit run app.py`
+
+Recommended: create and use the provided Conda environment (prevents DLL issues and re-installs):
+
+```bash
+conda env create -f environment.yml
+conda activate comment-tool
+```
+
+Or use pip in a project-local venv:
+
+```bash
+python -m venv .venv
+source .venv/Scripts/activate
+pip install -r requirements.txt
+```
+
+- Train the model (uses the normalized dataset if present):
+
+```bash
+python train.py
+```
+
+If the dataset is missing, generate it first:
+
+```bash
+python scripts/combine_dataset.py
+python scripts/refined_dataset.py
+```
+
+- Launch Streamlit app (use the same environment):
+
+```bash
+streamlit run app.py
+```
 
 ---
 
