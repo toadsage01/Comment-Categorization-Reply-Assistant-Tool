@@ -1,8 +1,14 @@
 import joblib
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from utils import preprocess_text, postprocess_category
+
 MODEL_PATH = os.path.join(ROOT, "comment_classifier.pkl")
 
 examples = {
@@ -33,7 +39,9 @@ def main():
     for expected, texts in examples.items():
         print(f"\nExpected ~ {expected}")
         for t in texts:
-            pred = clf.predict([t])[0]
+            cleaned = preprocess_text(t)
+            raw_pred = clf.predict([cleaned])[0]
+            pred = postprocess_category(raw_pred, t)
             print(f"  {pred:>26}  |  {t}")
 
 

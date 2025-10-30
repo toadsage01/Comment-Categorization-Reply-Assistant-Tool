@@ -1,16 +1,24 @@
+import os
+# Ensure pandas doesn't try to use Arrow backends (avoids pyarrow requirement)
+os.environ.setdefault("PANDAS_NO_ARROW", "1")
+
 import streamlit as st
 import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
-from utils import preprocess_text, load_reply_templates
+from utils import preprocess_text, load_reply_templates, rule_predict, postprocess_category
 import re
-import os
 import sys
 import subprocess
 
 #  PAGE CONFIG 
 st.set_page_config(page_title="Comment Categorization Tool", layout="centered")
+# Also set Streamlit to legacy DataFrame serialization to avoid pyarrow
+try:
+    st.set_option("global.dataFrameSerialization", "legacy")
+except Exception:
+    pass
 
 @st.cache_resource(show_spinner=False)
 def load_model_cached(path: str = "comment_classifier.pkl"):
@@ -27,44 +35,7 @@ model = load_model_cached()
 if model is None:
     st.warning("Model unavailable: comment_classifier.pkl not found or failed to load. Running in rule-only mode.")
 
-# Simple rule-based fallback classifier used when the ML model isn't available.
-def rule_predict(raw_text: str) -> str:
-    t = str(raw_text or "").strip()
-    tl = t.lower()
-
-    # greetings
-    if len(tl) <= 12 and re.match(r'^(hi|hello|hey|hiya|yo|greetings|good morning|gm|good afternoon|good evening)\b', tl):
-        return "Question/Suggestion"
-
-    # thanks / praise
-    if re.search(r'\b(thanks|thank you|appreciate|gracias|cheers)\b', tl):
-        return "Praise/Support"
-
-    # constructive markers
-    constructive_markers = [
-        'please', 'suggest', 'suggestion', 'would be', 'could you', 'consider', 'fail', 'fails to', 'disappoint', 'disappointed', 'recommend', 'improve', 'improvement', 'would like'
-    ]
-    for m in constructive_markers:
-        if m in tl:
-            return "Constructive Criticism"
-
-    # question-like
-    if '?' in t or re.match(r'^(how|what|why|when|where|can|could|is|are|do|does)\b', tl):
-        return "Question/Suggestion"
-
-    # abusive / negative heuristics
-    abusive_tokens = ['waste', 'junk', 'sucks', 'terrible', 'awful', 'hate', 'useless', 'stupid', 'crap', 'worthless']
-    for a in abusive_tokens:
-        if a in tl:
-            return "Abusive/Hate/Threat"
-
-    # short fallback
-    if len(tl) <= 40 and len(tl.split()) <= 6:
-        # short neutral -> Question/Suggestion
-        return "Question/Suggestion"
-
-    # default fallback
-    return "Constructive Criticism"
+"""Rule-based fallback lives in utils.rule_predict; keep app thin."""
 
 #  DARK THEME 
 st.markdown("""
@@ -115,10 +86,16 @@ st.markdown("""
 
 with st.sidebar:
     st.header("Model")
+    st.caption(f"Python: {sys.executable}")
+    custom_py = os.environ.get("COMMENT_TOOL_PYTHON")
+    if custom_py:
+        st.caption(f"Override: COMMENT_TOOL_PYTHON={custom_py}")
+
     if st.button("Train model"):
         with st.spinner("Training model…"):
             script_path = os.path.join(os.path.dirname(__file__), "train.py")
-            proc = subprocess.run([sys.executable, script_path], capture_output=True, text=True)
+            py = custom_py if (custom_py and os.path.exists(custom_py)) else sys.executable
+            proc = subprocess.run([py, script_path], capture_output=True, text=True)
             if proc.returncode != 0:
                 st.error("Training failed:\n" + proc.stderr)
             else:
@@ -148,30 +125,6 @@ if st.button("Classify Comment"):
         else:
             category = rule_predict(user_input)
         # Post-process to correct common model mistakes (short greetings and polite/constructive phrasing)
-        def postprocess_category(pred_cat: str, raw_text: str) -> str:
-            t = str(raw_text).strip()
-            tl = t.lower()
-
-            # very short greetings -> Question/Suggestion
-            if len(tl) <= 10 and re.match(r'^(hi|hello|hey|hiya|yo|greetings|good morning|gm|good afternoon|good evening)\b', tl):
-                return "Question/Suggestion"
-
-            # If model predicted abusive but text contains polite/constructive hints, treat as constructive
-            constructive_markers = [
-                'please', 'suggest', 'suggestion', 'would be', 'could you', 'consider', 'fail', 'fails to', 'fails', 'disappoint', 'disappointed', 'recommend', 'improve', 'improvement', 'promise', 'would like'
-            ]
-            if pred_cat == "Abusive/Hate/Threat":
-                for m in constructive_markers:
-                    if m in tl:
-                        return "Constructive Criticism"
-
-            # If the text is short and polite (thanks/thanks!), map to Praise/Support
-            if pred_cat == "Abusive/Hate/Threat":
-                if re.search(r'\b(thanks|thank you|thankyou|appreciate)\b', tl):
-                    return "Praise/Support"
-
-            return pred_cat
-
         category = postprocess_category(category, user_input)
         reply = reply_templates.get(category, "Thanks for your feedback!")
 
@@ -196,25 +149,7 @@ if uploaded_file:
         else:
             df["Predicted_Category"] = df["text"].apply(lambda t: rule_predict(t))
         # Apply same post-processing to batch predictions to correct short greetings and constructive phrases
-        def _batch_postprocess(cat, text):
-            t = str(text).strip()
-            tl = t.lower()
-            # greetings
-            if len(tl) <= 10 and re.match(r'^(hi|hello|hey|hiya|yo|greetings|good morning|gm|good afternoon|good evening)\b', tl):
-                return "Question/Suggestion"
-
-            if cat == "Abusive/Hate/Threat":
-                for m in [
-                    'please', 'suggest', 'suggestion', 'would be', 'could you', 'consider', 'fail', 'fails to', 'fails', 'disappoint', 'disappointed', 'recommend', 'improve', 'improvement', 'promise', 'would like'
-                ]:
-                    if m in tl:
-                        return "Constructive Criticism"
-                if re.search(r'\b(thanks|thank you|thankyou|appreciate)\b', tl):
-                    return "Praise/Support"
-
-            return cat
-
-        df["Predicted_Category"] = [ _batch_postprocess(c,t) for c,t in zip(df["Predicted_Category"], df["text"]) ]
+        df["Predicted_Category"] = [ postprocess_category(c,t) for c,t in zip(df["Predicted_Category"], df["text"]) ]
         df["Suggested_Reply"] = df["Predicted_Category"].map(
             lambda c: reply_templates.get(c, "Thanks for your feedback!")
         )
