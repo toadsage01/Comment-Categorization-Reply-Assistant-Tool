@@ -1,5 +1,5 @@
 import os
-# Ensure pandas doesn't try to use Arrow backends (avoids pyarrow requirement)
+# avoids pyarrow requirement
 os.environ.setdefault("PANDAS_NO_ARROW", "1")
 
 import streamlit as st
@@ -8,13 +8,14 @@ import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
 from utils import preprocess_text, load_reply_templates, rule_predict, postprocess_category
+import random
 import re
 import sys
 import subprocess
 
 #  PAGE CONFIG 
 st.set_page_config(page_title="Comment Categorization Tool", layout="centered")
-# Also set Streamlit to legacy DataFrame serialization to avoid pyarrow
+# set Streamlit to legacy DataFrame serialization to avoid pyarrow
 try:
     st.set_option("global.dataFrameSerialization", "legacy")
 except Exception:
@@ -108,7 +109,7 @@ st.markdown("<h1>💬 Comment Categorization & Reply Assistant</h1>", unsafe_all
 
 #  COMMENT INPUT 
 st.markdown("### ✍️ Enter a Comment")
-# Provide a non-empty label for accessibility but hide it visually so the UI stays the same
+# a non-empty label for accessibility but hidden
 user_input = st.text_area(
     "Comment",
     placeholder="Type your comment here...",
@@ -126,7 +127,11 @@ if st.button("Classify Comment"):
             category = rule_predict(user_input)
         # Post-process to correct common model mistakes (short greetings and polite/constructive phrasing)
         category = postprocess_category(category, user_input)
-        reply = reply_templates.get(category, "Thanks for your feedback!")
+        templ = reply_templates.get(category) or reply_templates.get("Constructive Criticism")
+        if isinstance(templ, list):
+            reply = random.choice(templ)
+        else:
+            reply = templ or "Thanks for your feedback!"
 
         st.markdown("### 🔎 Prediction Result")
         st.success(f"**Category:** {category}")
@@ -150,9 +155,12 @@ if uploaded_file:
             df["Predicted_Category"] = df["text"].apply(lambda t: rule_predict(t))
         # Apply same post-processing to batch predictions to correct short greetings and constructive phrases
         df["Predicted_Category"] = [ postprocess_category(c,t) for c,t in zip(df["Predicted_Category"], df["text"]) ]
-        df["Suggested_Reply"] = df["Predicted_Category"].map(
-            lambda c: reply_templates.get(c, "Thanks for your feedback!")
-        )
+        def pick_reply(cat):
+            templ = reply_templates.get(cat) or reply_templates.get("Constructive Criticism")
+            if isinstance(templ, list):
+                return random.choice(templ)
+            return templ or "Thanks for your feedback!"
+        df["Suggested_Reply"] = df["Predicted_Category"].map(pick_reply)
 
         st.success("✅ File processed successfully")
         st.dataframe(df[["text", "Predicted_Category", "Suggested_Reply"]])

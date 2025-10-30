@@ -8,10 +8,14 @@ Handling large volumes of user comments on social media or product announcements
 **Supported Categories:**
 - Praise / Support  
 - Constructive Criticism  
+- Critique  
 - Abusive / Hate / Threat  
 - Irrelevant / Spam  
+- Spam / Promotion  
 - Emotional  
-- Question / Suggestion  
+- Sarcasm  
+- Question  
+- Suggestion  
 
 ---
 
@@ -21,25 +25,27 @@ Handling large volumes of user comments on social media or product announcements
 - Batch processing of CSV files containing multiple comments  
 - Visual representation of category distribution via bar charts  
 - Downloadable CSV with predicted categories and reply templates  
+- Multiple reply options per category (auto-rotated) for more natural responses  
 - Modular and well-documented Python code  
 
 ---
 
 
 ## Output (Screenshot)
-![Output](output/screenshot.png)
+![Output](output/screenshot1.png)
+![Output](output/screenshot2.png)
+![Output](output/screenshot3.png)
 
 ---
 
 
 ## Dataset
 
-- Uses `new_categorized_dataset.csv` (~3,000+ labeled comments)  
+- Prefers `new_categorized_dataset.normalized.csv` if present; otherwise uses `new_categorized_dataset.csv` (~3,000+ labeled comments)  
 - Covers all target categories, including constructive criticism  
 - Columns include:  
   - `text` — the comment content  
-  - `sentiment` — positive / negative (0/1)  
-  - `category` — target label  
+  - `category` — target label   
 
 
 ---
@@ -70,14 +76,7 @@ git clone https://github.com/toadsage01/Comment-Categorization-Reply-Assistant-T
 cd Projects/Comment-Categorization-Reply-Assistant-Tool
 ```
 
-Recommended: create and use the provided Conda environment (prevents DLL issues and re-installs):
-
-```bash
-conda env create -f environment.yml
-conda activate comment-tool
-```
-
-Or use pip in a project-local venv:
+Recommended: create venv and install requirements
 
 ```bash
 python -m venv .venv

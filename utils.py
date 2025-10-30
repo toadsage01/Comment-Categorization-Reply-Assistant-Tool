@@ -41,7 +41,7 @@ def rule_predict(raw_text: str) -> str:
 
     # greetings
     if len(tl) <= 12 and re.match(r'^(hi|hello|hey|hiya|yo|greetings|good morning|gm|good afternoon|good evening)\b', tl):
-        return "Question/Suggestion"
+        return "Question"
 
     # thanks / praise
     if re.search(r'\b(thanks|thank you|thankyou|appreciate|gracias|cheers)\b', tl):
@@ -49,20 +49,31 @@ def rule_predict(raw_text: str) -> str:
 
     # sarcasm detector: positive phrase followed by negative signal
     if re.search(r'\b(great|amazing|awesome|nice|well done|fantastic)\b', tl) and re.search(r'\b(ruin|ruined|ruining|but|however|not|mess|broke|breaking|awful|terrible|bad|worse)\b', tl):
-        return "Abusive/Hate/Threat"
+        return "Sarcasm"
 
-    # constructive markers
+    # spam / promotion
+    if re.search(r'(free|buy now|% off|discount|sale|limited time|click here|subscribe|followers|promo code|promo|coupon|deal|check out my channel|my channel|follow me|dm me|whatsapp|contact me|visit my profile)\b', tl) or re.search(r'(http|https)://|\b(bit\.ly|tinyurl|t\.co)\b', tl):
+        return "Spam/Promotion"
+
+    # suggestions (directive or request-like)
+    suggestion_markers = [
+        'you should', 'please add', 'feature request', 'add support', 'could you', 'can you', 'would you', 'it would be great if'
+    ]
+    for m in suggestion_markers:
+        if m in tl:
+            return "Suggestion"
+
+    # constructive criticism markers (improvement oriented without direct feature request)
     constructive_markers = [
-        'please', 'suggest', 'suggestion', 'would be', 'could you', 'consider', 'fail', 'fails to', 'disappoint', 'disappointed', 'recommend', 'improve', 'improvement', 'would like',
-        'fix', 'issue', 'bug', 'enhancement', 'enhance', 'patch', 'update', 'can you', 'you can'
+        'could be better', 'would be better', 'needs improvement', 'felt off', 'recommend', 'improve', 'improvement', 'fix', 'issue', 'bug', 'enhancement', 'enhance', 'patch', 'update', 'for enhancements'
     ]
     for m in constructive_markers:
         if m in tl:
             return "Constructive Criticism"
 
     # question-like
-    if '?' in t or re.match(r'^(how|what|why|when|where|can|could|is|are|do|does)\b', tl):
-        return "Question/Suggestion"
+    if '?' in t or re.match(r'^(who|how|what|why|when|where|can|could|is|are|do|does|will|would|should|shall)\b', tl):
+        return "Question"
 
     # abusive / negative heuristics
     abusive_tokens = ['waste', 'junk', 'sucks', 'terrible', 'awful', 'hate', 'useless', 'stupid', 'crap', 'worthless']
@@ -74,12 +85,12 @@ def rule_predict(raw_text: str) -> str:
     mild_negatives = ['bad', 'not good', 'poor', 'so bad', 'could be better']
     for m in mild_negatives:
         if m in tl:
-            return "Constructive Criticism"
+            return "Critique"
 
     # short fallback
     if len(tl) <= 40 and len(tl.split()) <= 6:
-        # short neutral -> Question/Suggestion
-        return "Question/Suggestion"
+        # short neutral -> Question
+        return "Question"
 
     # default fallback
     return "Constructive Criticism"
@@ -90,7 +101,7 @@ def postprocess_category(pred_cat: str, raw_text: str) -> str:
 
     # sarcasm first: positive phrase + negative signal -> not praise
     if re.search(r'\b(great|amazing|awesome|nice|well done|fantastic)\b', tl) and re.search(r'\b(ruin|ruined|ruining|but|however|not|mess|broke|breaking|awful|terrible|bad|worse)\b', tl):
-        return "Abusive/Hate/Threat"
+        return "Sarcasm"
 
     # strong abusive signals override
     abusive_tokens = ['trash', 'awful', 'hate', 'idiot', 'stupid', 'dumb', 'joke', 'sucks', 'worst', 'crap', 'pathetic']
@@ -98,31 +109,48 @@ def postprocess_category(pred_cat: str, raw_text: str) -> str:
         if a in tl:
             return "Abusive/Hate/Threat"
 
+    # spam / promotion (keep before praise)
+    if re.search(r'(free|buy now|% off|discount|sale|limited time|click here|subscribe|followers|promo code|promo|coupon|deal|check out my channel|my channel|follow me|dm me|whatsapp|contact me|visit my profile)\b', tl) or re.search(r'(http|https)://|\b(bit\.ly|tinyurl|t\.co)\b', tl):
+        return "Spam/Promotion"
+
+    # suggestion phrased as a question (treat as Suggestion)
+    if any(p in tl for p in ['you should', 'please add', 'feature request', 'add support', 'could you', 'can you', 'would you', 'it would be great if']):
+        return "Suggestion"
+
     # clear questions
-    if '?' in t or re.match(r'^(how|what|why|when|where|can|could|is|are|do|does|would|should)\b', tl):
-        return "Question/Suggestion"
+    if '?' in t or re.match(r'^(who|how|what|why|when|where|can|could|is|are|do|does|will|would|should|shall)\b', tl):
+        return "Question"
 
     # clear praise/thanks (but sarcasm handled above)
     if re.search(r'\b(thanks|thank you|thankyou|appreciate|great|amazing|awesome|love|loved|nice|well done|fantastic)\b', tl):
         return "Praise/Support"
 
-    # constructive phrasing (soft negatives with suggestions)
+    # suggestions (directive or request-like)
     if any(p in tl for p in [
-        'could be better', 'felt off', 'would be better', 'however', 'but ', 'needs improvement', 'improve', 'suggest', 'recommend',
+        'you should', 'please add', 'feature request', 'add support', 'could you', 'can you', 'would you', 'it would be great if'
+    ]):
+        return "Suggestion"
+
+    # constructive phrasing (soft negatives with improvements)
+    if any(p in tl for p in [
+        'could be better', 'felt off', 'would be better', 'however', 'but ', 'needs improvement', 'improve', 'recommend',
         'fix', 'issue', 'bug', 'enhancement', 'enhance', 'patch', 'update'
     ]):
         return "Constructive Criticism"
 
-    # very short greetings -> Question/Suggestion
+    # very short greetings -> Question
     if len(tl) <= 10 and re.match(r'^(hi|hello|hey|hiya|yo|greetings|good morning|gm|good afternoon|good evening)\b', tl):
-        return "Question/Suggestion"
+        return "Question"
 
     # If model predicted abusive but text contains polite/constructive hints, treat as constructive
     constructive_markers = [
         'please', 'suggest', 'suggestion', 'would be', 'could you', 'consider', 'fail', 'fails to', 'fails', 'disappoint', 'disappointed', 'recommend', 'improve', 'improvement', 'promise', 'would like'
     ]
     if pred_cat == "Abusive/Hate/Threat":
-        for m in constructive_markers:
+        for m in ['you should', 'please add', 'feature request', 'add support', 'could you', 'can you', 'would you', 'it would be great if']:
+            if m in tl:
+                return "Suggestion"
+        for m in ['could be better', 'felt off', 'would be better', 'needs improvement', 'improve', 'recommend', 'fix', 'issue', 'bug', 'enhancement', 'enhance', 'patch', 'update']:
             if m in tl:
                 return "Constructive Criticism"
 
@@ -131,7 +159,13 @@ def postprocess_category(pred_cat: str, raw_text: str) -> str:
         mild_negatives = ['bad', 'not good', 'poor', 'so bad', 'needs work']
         strong_abusive = ['idiot', 'stupid', 'dumb', 'hate', 'trash', 'sucks', 'crap', 'pathetic', 'worst', 'die', 'kill']
         if any(m in tl for m in mild_negatives) and not any(s in tl for s in strong_abusive):
-            return "Constructive Criticism"
+            return "Critique"
+
+    # split model's Question/Suggestion
+    if pred_cat == "Question/Suggestion":
+        if '?' in t or re.match(r'^(who|how|what|why|when|where|can|could|is|are|do|does|will|would|should|shall)\b', tl):
+            return "Question"
+        return "Suggestion"
 
     # If the text is short and polite (thanks/thanks!), map to Praise/Support
     if pred_cat == "Abusive/Hate/Threat":

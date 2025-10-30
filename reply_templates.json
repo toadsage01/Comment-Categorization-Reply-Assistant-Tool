@@ -1,9 +1,52 @@
 {
-    "Praise/Support": "Thank you so much for your kind words! We really appreciate your support.",
-    "Constructive Criticism": "Thanks for your feedback! We'll work on improving this further.",
-    "Abusive/Hate/Threat": "We take feedback seriously, but abusive language is not acceptable.",
-    "Irrelevant/Spam": "This seems unrelated. We will keep the conversation focused on the topic.",
-    "Emotional": "We are glad our work connected with you on a personal level!",
-    "Sarcasm": "Thanks for the feedback — we hear you. Can you give a concrete example so we can improve?",
-    "Question/Suggestion": "Thanks for your suggestion! We will consider this for future updates."
+    "Praise/Support": [
+        "Thank you so much for your kind words! We really appreciate your support.",
+        "Thanks a ton for the encouragement — it means a lot!",
+        "Grateful for the love! We'll keep it coming."
+    ],
+    "Constructive Criticism": [
+        "Thanks for your feedback! We'll work on improving this further.",
+        "Appreciate the specifics — we'll review and iterate.",
+        "Noted. We'll refine this in the next update."
+    ],
+    "Critique": [
+        "Thanks for the honesty — we'll take this into account.",
+        "Appreciate the candid take. We'll review internally.",
+        "Thanks — we've noted this and will keep improving."
+    ],
+    "Abusive/Hate/Threat": [
+        "We take feedback seriously, but abusive language is not acceptable.",
+        "We welcome feedback, but we can only engage if it's respectful.",
+        "Please keep it civil so we can help constructively."
+    ],
+    "Irrelevant/Spam": [
+        "This seems unrelated. We'll keep the conversation focused on the topic.",
+        "This appears off-topic for this thread.",
+        "Let's keep the discussion relevant to the post."
+    ],
+    "Spam/Promotion": [
+        "Promotional or unsolicited content isn't allowed here.",
+        "Please avoid promotional links — this space is for discussion.",
+        "We remove promotional or referral content to keep things clean."
+    ],
+    "Emotional": [
+        "We're glad this resonated with you!",
+        "Appreciate you sharing how this made you feel.",
+        "Thanks for opening up — we hear you."
+    ],
+    "Sarcasm": [
+        "We hear you. Could you share a concrete example so we can improve?",
+        "Noted — any specific part you'd like us to revisit?",
+        "Understood. If you can point to a section, we'll prioritize it."
+    ],
+    "Question": [
+        "Great question! Here's what we can share: ...",
+        "Thanks for asking — we'll clarify: ...",
+        "Good point. Short answer: ... (we'll follow up with more details)."
+    ],
+    "Suggestion": [
+        "Thanks for the suggestion! We'll consider it for a future release.",
+        "Appreciate the idea — adding it to our backlog.",
+        "Good suggestion. We'll evaluate feasibility and update soon."
+    ]
 }
