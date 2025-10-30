@@ -32,9 +32,11 @@ Handling large volumes of user comments on social media or product announcements
 
 
 ## Output (Screenshot)
-![Output](output/screenshot1.png)
-![Output](output/screenshot2.png)
-![Output](output/screenshot3.png)
+![Output](output/Screenshot1.png)
+
+![Output](output/Screenshot2.png)
+
+![Output](output/Screenshot3.png)
 
 ---
 
